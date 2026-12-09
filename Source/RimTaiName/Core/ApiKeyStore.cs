@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace RimTaiName.Core
@@ -45,7 +44,11 @@ namespace RimTaiName.Core
 
         private static volatile string key;
 
-        /// <summary>DPAPI on Windows; elsewhere Mono silently falls back to a weaker managed scheme, so never persist.</summary>
+        /// <summary>
+        /// DPAPI on Windows (crypt32 through <see cref="DpapiNative"/>, on both Mono and .NET 10). Elsewhere the key
+        /// is never persisted: there is no OS key store to rely on, and Mono's ProtectedData silently falls back to
+        /// a weaker managed scheme there.
+        /// </summary>
         public static KeyStorageMode Mode { get; private set; } = KeyStorageMode.SessionOnly;
 
         /// <summary>Why the saved key could not be loaded or saved (exception type and message), or null.</summary>
@@ -75,9 +78,16 @@ namespace RimTaiName.Core
                 {
                     try
                     {
-                        byte[] plain = ProtectedData.Unprotect(File.ReadAllBytes(filePath), Entropy, DataProtectionScope.CurrentUser);
-                        string loaded = Encoding.UTF8.GetString(plain);
-                        key = Validate(loaded) == KeySaveResult.Ok ? loaded : null;
+                        byte[] plain = DpapiNative.Unprotect(File.ReadAllBytes(filePath), Entropy);
+                        try
+                        {
+                            string loaded = Encoding.UTF8.GetString(plain);
+                            key = Validate(loaded) == KeySaveResult.Ok ? loaded : null;
+                        }
+                        finally
+                        {
+                            Array.Clear(plain, 0, plain.Length);
+                        }
                     }
                     catch (Exception e)
                     {
@@ -100,7 +110,16 @@ namespace RimTaiName.Core
                 {
                     try
                     {
-                        byte[] cipher = ProtectedData.Protect(Encoding.UTF8.GetBytes(candidate), Entropy, DataProtectionScope.CurrentUser);
+                        byte[] plain = Encoding.UTF8.GetBytes(candidate);
+                        byte[] cipher;
+                        try
+                        {
+                            cipher = DpapiNative.Protect(plain, Entropy);
+                        }
+                        finally
+                        {
+                            Array.Clear(plain, 0, plain.Length);
+                        }
                         WriteAtomically(filePath, cipher);
                     }
                     catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
