@@ -3,8 +3,10 @@
 Builds RimTaiName and copies the distributable files to dist/RimTaiName (plus dist/RimTaiName.zip).
 
 .DESCRIPTION
-Only About, LoadFolders.xml, 1.6, Languages, Dictionary and Prompts are copied; missing ones are
-skipped. Every copied file (hidden ones included) is scanned for Gemini API keys ("AIza..." and
+Only About, LoadFolders.xml, 1.6, 1.7, Languages, Dictionary and Prompts are copied; missing ones are
+skipped. 1.6/Assemblies (net472 build for RimWorld 1.6) and 1.7/Assemblies (net10.0 build for
+RimWorld 1.7) must each contain exactly RimTaiName.dll: a missing DLL or any extra file (for example a
+copied 0Harmony.dll) fails the run. Every copied file (hidden ones included) is scanned for Gemini API keys ("AIza..." and
 "AQ...." shapes, decoded as Latin-1 and as UTF-16 at both byte alignments, so string literals inside
 the DLL are covered too). If a key is found or anything fails, the output is deleted and the script
 exits with code 1. The matched text itself is never printed. Paths are used literally (folders such as
@@ -17,7 +19,7 @@ Project root. Defaults to the folder above this script.
 Output folder. Defaults to <Root>/dist.
 
 .PARAMETER NoBuild
-Skip "dotnet build" and package the DLL that is already in 1.6/Assemblies.
+Skip "dotnet build" and package the DLLs that are already in 1.6/Assemblies and 1.7/Assemblies.
 
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/package_mod.ps1
@@ -46,7 +48,8 @@ $cwd = (Get-Location).ProviderPath
 $Root = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($cwd, $Root))
 if (-not $OutDir) { $OutDir = Join-Path $Root 'dist' }
 $OutDir = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($cwd, $OutDir))
-$items = @('About', 'LoadFolders.xml', '1.6', 'Languages', 'Dictionary', 'Prompts')
+$items = @('About', 'LoadFolders.xml', '1.6', '1.7', 'Languages', 'Dictionary', 'Prompts')
+$gameVersions = @('1.6', '1.7')
 $keyPatterns = @('AIza[0-9A-Za-z_\-]{35}', 'AQ\.[0-9A-Za-z_.\-]{20,}')
 $target = Join-Path $OutDir 'RimTaiName'
 $zip = Join-Path $OutDir 'RimTaiName.zip'
@@ -71,8 +74,18 @@ try {
         Copy-Item -LiteralPath $source -Destination $target -Recurse -Force
     }
 
-    if (-not (Test-Path -LiteralPath (Join-Path $target '1.6/Assemblies/RimTaiName.dll'))) {
-        throw '1.6/Assemblies/RimTaiName.dll is missing; build the mod first'
+    # Each Assemblies folder must hold our DLL and nothing else: RimWorld loads every DLL there.
+    foreach ($version in $gameVersions) {
+        $assemblies = Join-Path $target "$version/Assemblies"
+        if (-not (Test-Path -LiteralPath (Join-Path $assemblies 'RimTaiName.dll') -PathType Leaf)) {
+            throw "$version/Assemblies/RimTaiName.dll is missing; build the mod first"
+        }
+        # Top level only: a sub-folder counts as extra by itself.
+        $extra = @(Get-ChildItem -LiteralPath $assemblies -Force |
+            Where-Object { $_.PSIsContainer -or $_.Name -ne 'RimTaiName.dll' })
+        if ($extra.Count -gt 0) {
+            throw ("$version/Assemblies must contain only RimTaiName.dll; also found: " + (($extra | ForEach-Object { $_.Name }) -join ', '))
+        }
     }
 
     $files = @(Get-ChildItem -LiteralPath $target -Recurse -File -Force)
