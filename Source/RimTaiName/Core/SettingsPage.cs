@@ -161,7 +161,7 @@ namespace RimTaiName.Core
             var field = new Rect(row.x, row.y, fieldWidth, RowHeight);
             keyInput = revealKey
                 ? GUI.TextField(field, keyInput ?? string.Empty, KeyFieldMaxLength, Text.CurTextFieldStyle)
-                : GUI.PasswordField(field, keyInput ?? string.Empty, '*', KeyFieldMaxLength, Text.CurTextFieldStyle);
+                : KeyPasswordField(field, keyInput ?? string.Empty);
             float x = field.xMax + Gap;
             if (Widgets.ButtonText(new Rect(x, row.y, ButtonWidth, RowHeight), "RimTaiName_Settings_KeySave".Translate()))
                 ReportSave(ApiKeyStore.Save(keyInput), clearInput: true);
@@ -303,6 +303,21 @@ namespace RimTaiName.Core
                                $"remote {result.RemoteError} (HTTP {result.RemoteStatusCode})" +
                                (string.IsNullOrEmpty(result.RemoteDetail) ? string.Empty : " " + result.RemoteDetail));
             }
+        }
+
+        /// <summary>
+        /// Masked key input limited to <see cref="KeyFieldMaxLength"/>. RimWorld 1.7's UnityStubs has no
+        /// PasswordField overload with a length limit, so there an edit that would go past it is rejected
+        /// (the previous text stays) rather than cut short.
+        /// </summary>
+        private static string KeyPasswordField(Rect rect, string text)
+        {
+#if NET472
+            return GUI.PasswordField(rect, text, '*', KeyFieldMaxLength, Text.CurTextFieldStyle);
+#else
+            string edited = GUI.PasswordField(rect, text, '*', Text.CurTextFieldStyle);
+            return edited != null && edited.Length <= KeyFieldMaxLength ? edited : text;
+#endif
         }
 
         private static void ToggleReveal()

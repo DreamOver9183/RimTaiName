@@ -1,39 +1,89 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- One source tree, two game builds:
+       net472  -> 1.6/Assemblies/RimTaiName.dll (RimWorld 1.6, Mono, Harmony 2.x)
+       net10.0 -> 1.7/Assemblies/RimTaiName.dll (RimWorld 1.7, .NET 10 on Waylith, Harmony 3.x)
+       Reference folders can be overridden: -p:RimWorld16Dir=... -p:RimWorld17RefDir=... -p:HarmonyModDir=... -->
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <RootNamespace>RimTaiName</RootNamespace>
     <AssemblyName>RimTaiName</AssemblyName>
-    <OutputPath>..\..\1.6\Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
     <DebugType>none</DebugType>
     <!-- Keep the commit SHA out of AssemblyInformationalVersion so the same source always builds
          byte-identical DLLs (a squash merge changes the SHA). -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <!-- Compile against the game's own Mono assemblies so only APIs that exist in RimWorld can be used,
+    <!-- A copy of a 1.6 install (same folder layout), kept outside the repo so that the 1.6 build
+         keeps working after Steam updates the game to 1.7. -->
+    <RimWorld16Dir Condition="'$(RimWorld16Dir)' == ''">D:\Claude Code\RimWorldRefs\1.6.4871</RimWorld16Dir>
+    <!-- RimWorld 1.7 keeps Assembly-CSharp, UnityStubs and Waylith in the game folder itself. -->
+    <RimWorld17RefDir Condition="'$(RimWorld17RefDir)' == ''">D:\SteamLibrary\steamapps\common\RimWorld</RimWorld17RefDir>
+    <!-- The Harmony mod (Workshop 2009463077) ships 1.6/Assemblies (Harmony 2.x) and 1.7/Assemblies (3.x). -->
+    <HarmonyModDir Condition="'$(HarmonyModDir)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\2009463077</HarmonyModDir>
+  </PropertyGroup>
+
+  <!-- Output and intermediate paths are set per target framework only: in the outer multi-target build
+       $(TargetFramework) is empty, and both builds must not share obj\. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <OutputPath>..\..\1.6\Assemblies\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\net472\</IntermediateOutputPath>
+    <!-- Compile against the game's own Mono assemblies so only APIs that exist in RimWorld 1.6 can be used,
          and no reference-assembly packages need to be downloaded. -->
     <NoStdLib>true</NoStdLib>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
-    <!-- A copy of a 1.6 install (same folder layout), kept outside the repo so that the 1.6 build
-         keeps working after Steam updates the game. Override with -p:RimWorld16Dir=<path>. -->
-    <RimWorld16Dir Condition="'$(RimWorld16Dir)' == ''">D:\Claude Code\RimWorldRefs\1.6.4871</RimWorld16Dir>
-    <HarmonyDir Condition="'$(HarmonyDir)' == ''">D:\SteamLibrary\steamapps\workshop\content\294100\2009463077\1.6\Assemblies</HarmonyDir>
     <ManagedDir>$(RimWorld16Dir)\RimWorldWin64_Data\Managed</ManagedDir>
     <FrameworkPathOverride>$(ManagedDir)</FrameworkPathOverride>
   </PropertyGroup>
 
-  <ItemGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <OutputPath>..\..\1.7\Assemblies\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\net10.0\</IntermediateOutputPath>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- RefDirProperty names the property that points at each file; the check below reports it. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <GameReference Include="mscorlib;netstandard;System;System.Core;System.Runtime;System.Net.Http;System.Security;System.Xml;System.Xml.Linq;Assembly-CSharp;UnityEngine;UnityEngine.CoreModule;UnityEngine.IMGUIModule;UnityEngine.TextRenderingModule" />
     <Reference Include="@(GameReference)">
       <HintPath>$(ManagedDir)\%(Identity).dll</HintPath>
       <Private>false</Private>
+      <RefDirProperty>RimWorld16Dir</RefDirProperty>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>$(HarmonyDir)\0Harmony.dll</HintPath>
+      <HintPath>$(HarmonyModDir)\1.6\Assemblies\0Harmony.dll</HintPath>
       <Private>false</Private>
+      <RefDirProperty>HarmonyModDir</RefDirProperty>
     </Reference>
   </ItemGroup>
+
+  <!-- No UnityEngine*.dll: on 1.7 the game redirects those names to UnityStubs. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <GameReference Include="Assembly-CSharp;UnityStubs;Waylith" />
+    <Reference Include="@(GameReference)">
+      <HintPath>$(RimWorld17RefDir)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+      <RefDirProperty>RimWorld17RefDir</RefDirProperty>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyModDir)\1.7\Assemblies\0Harmony.dll</HintPath>
+      <Private>false</Private>
+      <RefDirProperty>HarmonyModDir</RefDirProperty>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Fail early, naming the missing files and the property to override, instead of a pile of CS0246 errors. -->
+  <Target Name="RimTaiNameCheckReferences" BeforeTargets="ResolveAssemblyReferences" Condition="'$(TargetFramework)' != ''">
+    <ItemGroup>
+      <_RimTaiNameReference Include="@(Reference->HasMetadata('RefDirProperty'))" />
+      <_RimTaiNameMissing Include="%(_RimTaiNameReference.HintPath)" Condition="!Exists('%(_RimTaiNameReference.HintPath)')" RefDirProperty="%(_RimTaiNameReference.RefDirProperty)" />
+      <_RimTaiNameMissingProperty Include="%(_RimTaiNameMissing.RefDirProperty)" />
+    </ItemGroup>
+    <Error Condition="'@(_RimTaiNameMissing)' != ''"
+           Text="RimTaiName ($(TargetFramework)): reference assemblies not found: @(_RimTaiNameMissing, '; '). Point -p:@(_RimTaiNameMissingProperty, ' / -p:')=&lt;folder&gt; at the right place." />
+  </Target>
 
 </Project>
