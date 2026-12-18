@@ -215,6 +215,9 @@ namespace RimTaiName.Core
                 settings.modelId = normalized;
             else
                 ColoredLabel(list, "RimTaiName_Settings_ModelInvalid".Translate(settings.modelId), ColorLibrary.RedReadable);
+            // Which model ids work on the free tier, so players do not switch to a slower one after a timeout.
+            list.Gap(2f);
+            ColoredLabel(list, "RimTaiName_Settings_ModelList".Translate(), Color.gray);
 
             list.Gap(4f);
             float interval = list.SliderLabeled(

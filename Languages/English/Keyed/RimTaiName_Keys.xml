@@ -29,8 +29,8 @@
   <RimTaiName_Gemini_ModelNotFound>This model id does not exist.</RimTaiName_Gemini_ModelNotFound>
   <RimTaiName_Gemini_QuotaExceeded>Today's free quota is used up. It resets at {0}.</RimTaiName_Gemini_QuotaExceeded>
   <RimTaiName_Gemini_RateLimited>Too many requests. Please try again shortly.</RimTaiName_Gemini_RateLimited>
-  <RimTaiName_Gemini_ServerError>Gemini is not responding right now; the model may be overloaded. Please try again later, or use another model id in the mod settings.</RimTaiName_Gemini_ServerError>
-  <RimTaiName_Gemini_Timeout>Gemini took too long to answer; the model may be overloaded. Please try again later, or use another model id in the mod settings.</RimTaiName_Gemini_Timeout>
+  <RimTaiName_Gemini_ServerError>Gemini is not responding right now; the model may be overloaded. Please try again later. If you changed the model id, press "Default" in the mod settings (test results per model are listed there).</RimTaiName_Gemini_ServerError>
+  <RimTaiName_Gemini_Timeout>Gemini took too long to answer; the model may be overloaded. Please try again later. If you changed the model id, press "Default" in the mod settings (test results per model are listed there).</RimTaiName_Gemini_Timeout>
   <RimTaiName_Gemini_Network>Cannot reach Gemini. Please check your network.</RimTaiName_Gemini_Network>
   <RimTaiName_Gemini_UnexpectedStatus>Gemini returned an unexpected status (HTTP {0}).</RimTaiName_Gemini_UnexpectedStatus>
   <RimTaiName_Gemini_InvalidResponse>Gemini's response could not be read. Please try again later.</RimTaiName_Gemini_InvalidResponse>
@@ -81,6 +81,7 @@
   <RimTaiName_Settings_ModelId>Model id:</RimTaiName_Settings_ModelId>
   <RimTaiName_Settings_ModelDefault>Default</RimTaiName_Settings_ModelDefault>
   <RimTaiName_Settings_ModelInvalid>Invalid format (lower-case letters, digits, "." and "-" only); still using {0}.</RimTaiName_Settings_ModelInvalid>
+  <RimTaiName_Settings_ModelList>Model ids you can use (tested with a free-tier key, 2026-12):\n• gemini-3.5-flash-lite: default and recommended. The fastest, usually done within a few seconds.\n• gemini-3.6-flash: works, but when busy it takes one or two minutes and often times out after 60 seconds; not recommended.\n• gemini-3.5-flash: retired by Google; requests are passed on to gemini-3.6-flash, with the same result.\n• gemini-3.8-flash: often answers "not responding right now" (high demand); not recommended.\nGoogle changes models and free quotas from time to time. After changing the id, press "Test connection" above to check it.</RimTaiName_Settings_ModelList>
   <RimTaiName_Settings_MinInterval>Minimum time between requests: {0} s</RimTaiName_Settings_MinInterval>
   <RimTaiName_Settings_MinIntervalTip>Prevents bursts of requests from using up the per-minute quota.</RimTaiName_Settings_MinIntervalTip>
   <RimTaiName_Settings_KeepAddress>Keep vanilla form of address</RimTaiName_Settings_KeepAddress>

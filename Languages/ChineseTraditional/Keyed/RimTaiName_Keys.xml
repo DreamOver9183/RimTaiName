@@ -29,8 +29,8 @@
   <RimTaiName_Gemini_ModelNotFound>找不到這個模型代號。</RimTaiName_Gemini_ModelNotFound>
   <RimTaiName_Gemini_QuotaExceeded>今日免費額度已用完，將於 {0} 重置。</RimTaiName_Gemini_QuotaExceeded>
   <RimTaiName_Gemini_RateLimited>請求太頻繁，請稍後再試。</RimTaiName_Gemini_RateLimited>
-  <RimTaiName_Gemini_ServerError>Gemini 伺服器暫時無法回應，可能是模型太忙碌。請稍後再試，或在 Mod 設定換一個模型代號。</RimTaiName_Gemini_ServerError>
-  <RimTaiName_Gemini_Timeout>Gemini 太久沒有回應，可能是模型太忙碌。請稍後再試，或在 Mod 設定換一個模型代號。</RimTaiName_Gemini_Timeout>
+  <RimTaiName_Gemini_ServerError>Gemini 伺服器暫時無法回應，可能是模型太忙碌。請稍後再試；如果改過模型代號，請在 Mod 設定按「還原預設」（各模型的實測結果見設定頁）。</RimTaiName_Gemini_ServerError>
+  <RimTaiName_Gemini_Timeout>Gemini 太久沒有回應，可能是模型太忙碌。請稍後再試；如果改過模型代號，請在 Mod 設定按「還原預設」（各模型的實測結果見設定頁）。</RimTaiName_Gemini_Timeout>
   <RimTaiName_Gemini_Network>無法連線到 Gemini，請檢查網路。</RimTaiName_Gemini_Network>
   <RimTaiName_Gemini_UnexpectedStatus>Gemini 回傳了非預期的狀態（HTTP {0}）。</RimTaiName_Gemini_UnexpectedStatus>
   <RimTaiName_Gemini_InvalidResponse>Gemini 的回應無法解析，請稍後再試。</RimTaiName_Gemini_InvalidResponse>
@@ -81,6 +81,7 @@
   <RimTaiName_Settings_ModelId>模型代號：</RimTaiName_Settings_ModelId>
   <RimTaiName_Settings_ModelDefault>還原預設</RimTaiName_Settings_ModelDefault>
   <RimTaiName_Settings_ModelInvalid>格式不正確（只能用小寫英文、數字、「.」與「-」），目前仍使用 {0}。</RimTaiName_Settings_ModelInvalid>
+  <RimTaiName_Settings_ModelList>可用的模型代號（2026-12 以免費層金鑰實測）：\n• gemini-3.5-flash-lite：預設，建議使用。回應最快，通常幾秒內完成。\n• gemini-3.6-flash：可以使用，但忙碌時要一兩分鐘才回應，常超過 60 秒而顯示逾時，不建議使用。\n• gemini-3.5-flash：已被 Google 停用，請求會轉給 gemini-3.6-flash，情況同上。\n• gemini-3.8-flash：常回應「伺服器暫時無法回應」（需求過高），不建議使用。\nGoogle 會不定期更換模型與免費額度。改了代號之後，請按上方的「測試連線」確認。</RimTaiName_Settings_ModelList>
   <RimTaiName_Settings_MinInterval>兩次請求的最短間隔：{0} 秒</RimTaiName_Settings_MinInterval>
   <RimTaiName_Settings_MinIntervalTip>避免短時間內大量請求而用光每分鐘額度。</RimTaiName_Settings_MinIntervalTip>
   <RimTaiName_Settings_KeepAddress>保留原版稱呼</RimTaiName_Settings_KeepAddress>

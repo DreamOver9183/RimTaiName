@@ -6,13 +6,13 @@
 [*]支援 RimWorld 1.7，同時繼續支援 1.6。1.7 版改以 .NET 10 重新編譯；請把創意工坊的 Harmony 更新到最新版。
 [*]修正：在 1.7 上打開 Mod 設定時，API Key 區塊出錯、無法顯示（1.0.1 只支援 1.6）。
 [*]已儲存的 API Key 在 1.6 與 1.7 都能直接使用，不必重新輸入。
-[*]說明頁新增「模型選擇」，列出常見模型代號的實測結果。gemini-3.5-flash 已被 Google 停用，請求會轉給 gemini-3.6-flash，在免費層常常超過 60 秒而逾時。建議使用預設的 gemini-3.5-flash-lite；照舊版說明改過模型代號的玩家，請在 Mod 設定按「還原預設」。
+[*]Mod 設定的「模型與用量」與說明頁的「模型選擇」都會列出常見模型代號的實測結果；逾時與伺服器忙碌的提示改為建議按「還原預設」。gemini-3.5-flash 已被 Google 停用，請求會轉給 gemini-3.6-flash，在免費層常常超過 60 秒而逾時。建議使用預設的 gemini-3.5-flash-lite；照舊版說明改過模型代號的玩家，請在 Mod 設定按「還原預設」。
 [/list]
 [list]
 [*]Supports RimWorld 1.7 while keeping 1.6 support. The 1.7 build is compiled natively for .NET 10; keep the Workshop Harmony up to date.
 [*]Fixed: on 1.7 the API key section of the mod settings failed with an error and could not be shown (1.0.1 supported 1.6 only).
 [*]A saved API key keeps working on both 1.6 and 1.7; there is no need to enter it again.
-[*]The description now has a "Choosing a model" section with test results for common model ids. Google retired gemini-3.5-flash; its requests go to gemini-3.6-flash, which on the free tier often takes over 60 seconds and times out. Use the default gemini-3.5-flash-lite; if you changed the model id because of the old FAQ, press "Default" in the mod settings.
+[*]"Model and usage" in the mod settings and the new "Choosing a model" section of this page list test results for common model ids, and the timeout and server-busy messages now suggest pressing "Default". Google retired gemini-3.5-flash; its requests go to gemini-3.6-flash, which on the free tier often takes over 60 seconds and times out. Use the default gemini-3.5-flash-lite; if you changed the model id because of the old FAQ, press "Default" in the mod settings.
 [/list]
 
 ===== 1.0.1 =====
