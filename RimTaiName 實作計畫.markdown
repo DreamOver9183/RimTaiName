@@ -62,7 +62,7 @@
   - [x] 使用者在測試機上傳 1.0.0（2026-10-17，`PublishedFileId` 3820899951）；`About/PublishedFileId.txt` 已 commit
   - [ ] Steam 頁面貼上說明、設定可見度與必要項目（Harmony）
   - [x] 1.0.1 修正：Gemini 過載時所有請求都逾時（`TestLog/bug1`）。逾時 15 → 60 秒，逾時與 5xx 的提示改為「可能是模型太忙碌」，log 附上錯誤細節（PR #21）；說明頁加「常見問題」，變更記錄見 `Docs/Workshop_ChangeNotes.txt`
-  - 1.0.1 不單獨上傳，與 1.7 支援合併為 1.1.0 一起發布（見 Step 8）
+  - [x] 1.0.1 已上傳（2026-10-21；創意工坊內容的 DLL 與當時的打包相同）。它只支援 1.6，在 1.7 上打開 Mod 設定時金鑰區塊會丟 `MissingMethodException`（`GUI.PasswordField` 5 參數多載），由 Step 8 修正
   - 原本延後的「1.7 unstable 實測」已由 Step 8 取代
 - [ ] Step 8：支援 RimWorld 1.7，發布 1.1.0（與 1.6 並存，PR #22；計畫經跨模型審查）
   - [x] 1.6 建置改為參考專案外的 1.6.4871 快照，Steam 更新遊戲後仍能建置；DLL 不寫入 commit SHA，相同原始碼建置出的位元組相同
