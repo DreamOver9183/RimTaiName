@@ -64,14 +64,17 @@
   - [x] 1.0.1 修正：Gemini 過載時所有請求都逾時（`TestLog/bug1`）。逾時 15 → 60 秒，逾時與 5xx 的提示改為「可能是模型太忙碌」，log 附上錯誤細節（PR #21）；說明頁加「常見問題」，變更記錄見 `Docs/Workshop_ChangeNotes.txt`
   - [x] 1.0.1 已上傳（2026-10-21；創意工坊內容的 DLL 與當時的打包相同）。它只支援 1.6，在 1.7 上打開 Mod 設定時金鑰區塊會丟 `MissingMethodException`（`GUI.PasswordField` 5 參數多載），由 Step 8 修正
   - 原本延後的「1.7 unstable 實測」已由 Step 8 取代
-- [ ] Step 8：支援 RimWorld 1.7，發布 1.1.0（與 1.6 並存，PR #22；計畫經跨模型審查）
+- [x] Step 8：支援 RimWorld 1.7，發布 1.1.0（與 1.6 並存，PR #22；計畫經跨模型審查）
   - [x] 1.6 建置改為參考專案外的 1.6.4871 快照，Steam 更新遊戲後仍能建置；DLL 不寫入 commit SHA，相同原始碼建置出的位元組相同
   - [x] DPAPI 改用 P/Invoke（`Core/DpapiNative.cs`），資料格式與 ProtectedData 相同；8 項相容測試
   - [x] csproj 改為多目標（net472 → `1.6/Assemblies`，net10.0 → `1.7/Assemblies`）；LoadFolders 加入 `v1.7`；About 支援 1.6 與 1.7、版本 1.1.0
   - [x] 打包與稽核腳本支援 1.7：每個 Assemblies 資料夾只能有本 Mod 的 DLL；稽核另外掃描 `Logs\`
   - [x] 靜態驗證 22 項通過（遊戲 1.7.5041）；PR 審查（agy）3 項建議全部採納
-  - [ ] 開發機 1.7 遊戲內實測、測試機 1.6 迴歸測試
-  - [ ] 合併後重新建置並比對雜湊，上傳 1.1.0
+  - [x] 開發機 1.7 遊戲內實測（`TestLog/7-1.7`，2026-12-18）：載入成功、3 個方法套用、工具列插入、無錯誤；1.6 存下的金鑰不必重新輸入，測試連線與生成皆 HTTP 200；開發機稽核結束碼 0。使用者回報其餘功能正常
+    - 實測發現只有預設的 `gemini-3.5-flash-lite` 能在 60 秒內回應：`gemini-3.5-flash` 已於 2026-10-08 停用並轉給 `gemini-3.6-flash`，兩者免費層要 125～149 秒；`gemini-3.8-flash` 回 503。設定頁因此列出各模型代號的實測結果，逾時與 5xx 的提示改為建議按「還原預設」
+  - 未做（使用者決定直接發布）：測試機 1.6 迴歸、1.7 的翻譯／學習修正／404／重新儲存金鑰後重開。以 Windows PowerShell 5.1（.NET Framework）載入 1.6 版 DLL，確認 `DpapiNative` 與 `ProtectedData` 互相讀得出對方加密的資料，作為替代
+  - [x] 合併（squash `d2228c2`）後清除重建，兩個 DLL 的雜湊與 candidate 相同；發布檔 `RimTaiName_releases\RimTaiName-1.1.0.zip`，本機 tag `v1.1.0`
+  - [ ] 使用者上傳 1.1.0，並更新 Steam 頁面的變更記錄與說明
   - 1.7 原版名字庫無法比對：名字檔改放在 `Assets.zip`，以 Zstandard 壓縮，`extract_vanilla_names.py` 讀不到。列為後續工作，不影響 1.1.0（字典查不到的名字仍會送 Gemini）
 
 ## Context

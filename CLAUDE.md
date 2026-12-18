@@ -13,9 +13,10 @@ RimWorld 1.6 Mod：在原版命名視窗（`Dialog_NamePawn`）加上鎖頭與�
 
 | 項目 | 值 |
 | :--- | :--- |
-| 開發機遊戲 | `D:\SteamLibrary\steamapps\common\RimWorld`（1.6.4871 rev590）；`Mods\RimTaiName` 以 junction 連到本專案 |
-| 遊戲 DLL | `RimWorldWin64_Data\Managed\`；反編譯原始碼：https://github.com/Dyyrlysh/RimworldDecompile |
-| Harmony | 開發機 2.4.3（Workshop 2009463077）；**測試機 2.4.2，只能用 2.4.2 已有的 API** |
+| 開發機遊戲 | `D:\SteamLibrary\steamapps\common\RimWorld`（**1.7.5041 rev1065**，Waylith 引擎、.NET 10）。`Mods\RimTaiName` 目前是發布檔解壓出的一般資料夾（不是 junction）；開發機也訂閱了本 Mod 的創意工坊版本 |
+| 1.6 參考快照 | `D:\Claude Code\RimWorldRefs\1.6.4871\`（`RimWorldWin64_Data\Managed\`、`Version.txt`），net472 建置用，csproj 屬性 `RimWorld16Dir` |
+| 遊戲 DLL | 1.7 在遊戲根目錄（`Assembly-CSharp.dll`、`UnityStubs.dll`、`Waylith.dll`，沒有 `RimWorldWin64_Data`），屬性 `RimWorld17RefDir`；1.6 見快照。反編譯原始碼（1.6）：https://github.com/Dyyrlysh/RimworldDecompile |
+| Harmony | Workshop 2009463077（Mod 3.0.5，屬性 `HarmonyModDir`）：`1.6/Assemblies/0Harmony.dll` 2.4.3、`1.7/Assemblies/0Harmony.dll` 3.0.0；**測試機 2.4.2，1.6 版只能用 2.4.2 已有的 API** |
 | 測試機 | 另一台電腦，`E:\SteamLibrary`，386 個 Mod。使用者回傳 `Player.log` 到 `TestLog/`（已 gitignore） |
 | SDK | .NET 10 SDK 10.0.402；Python 3.12；gh 2.98（帳號 DreamOver9183）；Antigravity CLI `%LOCALAPPDATA%\agy\bin\agy.exe` |
 | 遠端 | https://github.com/DreamOver9183/RimTaiName（**Public**），預設分支 `main` |
@@ -26,8 +27,8 @@ RimWorld 1.6 Mod：在原版命名視窗（`Dialog_NamePawn`）加上鎖頭與�
 
 ```
 Source/RimTaiName/
-├── Core/        Mod 進入點（建立所有服務）、設定與設定頁、ApiKeyStore、KeyRedactor、ModLog、UiJob、GeminiMessages
-│                （可用遊戲型別；KeyRedactor、UiJob 除外）
+├── Core/        Mod 進入點（建立所有服務）、設定與設定頁、ApiKeyStore、DpapiNative、KeyRedactor、ModLog、UiJob、
+│                GeminiMessages（可用遊戲型別；DpapiNative、KeyRedactor、UiJob 除外）
 ├── Pipeline/    翻譯管線，純 C#：NameKey、SpecialFormRule、NameSanitizer、BuiltInDictionary、PersonalNameCache、
 │                NickAliasResolver、NameProcessorService、NameRequest（資料契約）、NameDialogSession（命名視窗的狀態判斷）
 ├── Llm/         Gemini，純 C#：GeminiInteractionsClient（傳輸）、GeminiNameTranslator（ILlmClient）、PromptBuilder、
@@ -35,8 +36,10 @@ Source/RimTaiName/
 └── UI_Patches/  Harmony patch（Patch_Dialog_NamePawn）、反射存取（NamePawnAccess）、視窗狀態（DialogState）、
                  翻譯／生成／還原／學習流程（DialogTranslation）、小人背景讀取（PawnContextReader）；遊戲型別
 Prompts/NameRules_zhTW.txt  翻譯規則（C# 與 Python 共用）
-Source/RimTaiName.Tests/   xUnit，net10.0，以連結方式編譯 Pipeline/**、Llm/**、Core/KeyRedactor.cs、Core/UiJob.cs
+Source/RimTaiName.Tests/   xUnit，net10.0，以連結方式編譯 Pipeline/**、Llm/**、Core/KeyRedactor.cs、Core/UiJob.cs、Core/DpapiNative.cs
 ```
+
+*   **兩個建置目標（1.1.0 起）：** `RimTaiName.csproj` 一次建置 net472（→ `1.6/Assemblies`，參考 1.6 快照與 Harmony 2）與 net10.0（→ `1.7/Assemblies`，參考 `Assembly-CSharp`、`UnityStubs`、Harmony 3，不參考 `UnityEngine*`）。`LoadFolders.xml` 的 `v1.6`／`v1.7` 各載入 `/` 加對應資料夾。版本差異只能在 `Core/`、`UI_Patches/` 用 `#if NET472` 分開，`Pipeline/`、`Llm/` 不得有 `#if`；目前只用在 `ServicePointManager` 與 `GUI.PasswordField` 的長度上限。DLL 不寫入 commit SHA（`IncludeSourceRevisionInInformationalVersion=false`），相同原始碼建置出的位元組相同。
 
 *   **服務的建立：** 全部在 `RimTaiNameMod` 建構子建立並以靜態屬性公開（`Settings`、`Cache`、`Dictionary`、`Processor`、`Prompts`、`Gemini`、`Translator`、`Gate`）。資料檔路徑一律取自 `content.RootDir`（Mod 資料夾）或 `GenFilePaths.ConfigFolderPath`（使用者資料）。
 *   **純 C# 層（`Pipeline/`、`Llm/`、`Core/KeyRedactor.cs`、`Core/UiJob.cs`）：**
@@ -54,7 +57,7 @@ Source/RimTaiName.Tests/   xUnit，net10.0，以連結方式編譯 Pipeline/**�
 *   金鑰只放 `x-goog-api-key` 標頭，絕不放網址、記錄、例外訊息、Prompt、Mod 設定 XML。
 *   端點寫死 `https://generativelanguage.googleapis.com`；`AllowAutoRedirect = false`；不覆寫 TLS 驗證；模型代號必須符合 `^[a-z0-9]+(?:[.-][a-z0-9]+)*$`。
 *   金鑰樣式：舊式 `AIza[0-9A-Za-z_-]{35}`；2026-05 起 AI Studio 新金鑰 `AQ\.[0-9A-Za-z_.-]{20,}`（實測長度 53，打包掃描用這個寬鬆版）。`KeyRedactor` 的 `AQ.` 樣式要求結尾不是 `.`，以免吞掉句號。遮蔽格式為「前綴…末 4 碼」。
-*   Windows 用 DPAPI（`ProtectedData`，CurrentUser）存 `Config/RimTaiName_ApiKey.dat`；非 Windows 一律只在本次遊戲期間記憶。
+*   Windows 用 DPAPI（CurrentUser）存 `Config/RimTaiName_ApiKey.dat`；非 Windows 一律只在本次遊戲期間記憶。DPAPI 由 `Core/DpapiNative` 以 P/Invoke 呼叫 `crypt32`（.NET 10 共用框架沒有 `ProtectedData`），資料格式與 `ProtectedData` 相同，1.0.x 存下的檔案可直接讀取；它只由 `ApiKeyStore` 呼叫，用完的明文緩衝一律清為 0。
 *   **開發用金鑰：** 專案根目錄的 `RimTaiName_KEY_01.txt`（gitignore 規則 `*_KEY_*.txt`）。只能由腳本或測試在程式內讀取，**絕不 `cat`／`Get-Content` 印出、不貼進對話、不寫入任何檔案或 PR**。檢查格式時只輸出布林值與長度。
 *   **金鑰驗證：** 只接受可列印 ASCII（`!`～`~`）、20～256 字，不檢查前綴（金鑰要放進 HTTP 標頭，且 Google 改過格式）。
 *   **測試中的假金鑰：** 一律在執行時串接組出（例如 `"AI" + "za" + new string('x', 31) + …`），原始碼裡不得出現符合金鑰樣式的字面值；本 repo 是 Public，GitHub secret scanning 會攔截或警示。
@@ -67,22 +70,22 @@ PowerShell 5.1 沒有 `&&`；以下指令在專案根目錄執行。
 
 | 用途 | 指令 |
 | :--- | :--- |
-| 建置（typecheck） | `dotnet build Source/RimTaiName/RimTaiName.csproj -c Release -warnaserror` |
+| 建置（typecheck） | `dotnet build Source/RimTaiName/RimTaiName.csproj -c Release -warnaserror`（產生 1.6 與 1.7 兩個 DLL；路徑不同時加 `-p:RimWorld16Dir=…`、`-p:RimWorld17RefDir=…`、`-p:HarmonyModDir=…`，缺檔時建置前就會報錯並寫出屬性名稱） |
 | C# lint | `dotnet format Source/RimTaiName/RimTaiName.csproj --verify-no-changes`（測試專案同理） |
 | 單元測試 | `dotnet test --project Source/RimTaiName.Tests`（Microsoft.Testing.Platform，由根目錄 `global.json` 啟用） |
-| 即時 API 測試 | `$env:RIMTAINAME_KEY_FILE = (Resolve-Path RimTaiName_KEY_01.txt).Path; dotnet test --project Source/RimTaiName.Tests --filter-trait "Category=Live"; $env:RIMTAINAME_KEY_FILE = $null`。每次用掉約 4 次請求額度；未設環境變數時這些測試自動略過 |
+| 即時 API 測試 | `$env:RIMTAINAME_KEY_FILE = (Resolve-Path RimTaiName_KEY_01.txt).Path; dotnet test --project Source/RimTaiName.Tests --filter-trait "Category=Live"; $env:RIMTAINAME_KEY_FILE = $null`。每次用掉約 4 次請求額度；未設環境變數時這些測試自動略過。另設 `$env:RIMTAINAME_MODEL = '<id>'` 可換模型（用完一樣設回 `$null`） |
 | 語言檔 lint | `python -I Tools/check_keys.py`：兩種語言的鍵與 `{0}` 一致、程式引用的 `"RimTaiName_…"` 都有定義。用列舉組出的動態鍵要登記在腳本的 `DYNAMIC` |
 | Python 語法檢查 | `python -I -m py_compile Tools/<file>.py`（沒有安裝 ruff／pyflakes） |
 | PowerShell 語法檢查 | `[System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$errors)`（沒有 PSScriptAnalyzer） |
 | 打包 | `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/package_mod.ps1` → `dist/RimTaiName/`、`dist/RimTaiName.zip`（含建置與金鑰掃描；`-NoBuild` 略過建置） |
-| 金鑰稽核（測試機） | 把 `Tools/audit_key_leak.ps1` 複製到測試機，在 **PowerShell**（不是 cmd）執行 `powershell -NoProfile -ExecutionPolicy Bypass -File audit_key_leak.ps1`；結束碼 0 乾淨、1 找到金鑰、2 找不到資料夾、3 有檔案讀不到。自我測試：`Tools/test_audit_key_leak.ps1`（13 個情境） |
-| 打包腳本自我測試 | `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/test_package_mod.ps1`（改動打包腳本時執行，11 個情境） |
+| 金鑰稽核（測試機） | 把 `Tools/audit_key_leak.ps1` 複製到測試機，在 **PowerShell**（不是 cmd）執行 `powershell -NoProfile -ExecutionPolicy Bypass -File audit_key_leak.ps1`；結束碼 0 乾淨、1 找到金鑰、2 找不到資料夾、3 有檔案讀不到。1.7 的 log 在 `Logs\`，腳本會一併掃描並列出 `log: <路徑>`；要在關閉遊戲後執行。自我測試：`Tools/test_audit_key_leak.ps1`（16 個情境） |
+| 打包腳本自我測試 | `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/test_package_mod.ps1`（改動打包腳本時執行，14 個情境） |
 | 重新產生字典 | `python -I Tools/merge_dictionary.py` |
 | 字典校對 | `python -I Tools/review_sheet.py export` → 填 `review_sheet.csv` 的 suggestion／reason／decision（fix／keep）→ `python -I Tools/review_sheet.py apply` → 重新產生字典與 fixture。流程見 `NameTable/translations/README.md` |
 | 規則一致性 fixture | `python -I Tools/export_rule_fixtures.py` → `Source/RimTaiName.Tests/Fixtures/rules.tsv`。改 `name_rules.py` 或重新產生字典後都要重跑，再 `dotnet test` 確認 C# 的 `NameKey`／`SpecialFormRule`／`NameSanitizer.Check` 與 Python 逐筆一致 |
 | 批次翻譯名字 | `python -I Tools/agy_translate.py <in.csv> <out.csv> --workers 8`（可接續） |
 | PR 自動審查 | `python -I Tools/agy_review.py <PR#> --post` |
-| 遊戲記錄 | 開發機 `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Player.log` |
+| 遊戲記錄 | `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\`：1.7 在 `Logs\Player.log`（上一場 `Logs\Player-prev.log`），1.6 在資料夾根目錄 |
 | 上架／更新創意工坊 | 打包後把 `dist/RimTaiName.zip` 解到測試機的 `Mods\RimTaiName`（一般資料夾）→ 開發模式 → Mod 清單選本 Mod → 「上傳到 Steam 創意工坊」。上傳後把 `About/PublishedFileId.txt` 拷回專案並 commit。頁面說明貼 `Docs/Workshop_*.txt`（BBCode）。更新版：先加 `modVersion`，上傳後在 Steam 頁面把變更記錄改成 `Docs/Workshop_ChangeNotes.txt` 的內容 |
 
 ---
@@ -150,7 +153,7 @@ PowerShell 5.1 沒有 `&&`；以下指令在專案根目錄執行。
 *   對 `Assembly-CSharp.dll` 做反射時，會碰到 Unity 的靜態建構子會丟例外；`ReflectionOnlyLoadFrom` 需要先載入相依組件。只看中繼資料即可。
 *   `BuildName()` 每次都 `new NameTriple`，所以用 `ReferenceEquals(pawn.Name, 開窗時的 Name)` 偵測「確定」。不要 patch `Pawn.Name` setter（可能被 inline；開局畫面每次按鍵都會重設名字）。
 *   **創意工坊上傳（1.6 `Verse.Steam.Workshop`）：**
-    *   `SetItemContent(RootDir)` 會上傳**整個 Mod 資料夾**，沒有任何排除。開發機的 `Mods\RimTaiName` 是指向整個專案的 junction，裡面有金鑰檔、`TestLog/`、原始碼，**絕不可從那裡上傳**，一律用 `dist/RimTaiName` 的乾淨副本。
+    *   `SetItemContent(RootDir)` 會上傳**整個 Mod 資料夾**，沒有任何排除。`Mods\RimTaiName` 若是指向整個專案的 junction，裡面有金鑰檔、`TestLog/`、原始碼，**絕不可從那裡上傳**，一律用發布 zip 解壓出的乾淨副本。
     *   標題每次上傳都從 `About.xml` 更新，說明只在第一次上傳時寫入；之後改說明要直接在 Steam 頁面編輯。
     *   上傳選單只在開發模式下出現。
     *   上傳確認視窗（`Dialog_ConfirmModUpload`）的「標記為翻譯」（`TagAsTranslation`）**不要勾**：`ModMetaData.GetWorkshopTags()` 勾選時回傳 `Translation`、否則回傳 `Mod`。`SetItemTags` 每次上傳都會整組覆寫標籤，所以勾了之後，項目會從「Mod」分類消失。這個分類是給語言包用的。
@@ -166,6 +169,14 @@ PowerShell 5.1 沒有 `&&`；以下指令在專案根目錄執行。
 *   設定頁每個區塊各自 try/catch／finally：記錄一次例外，並還原 `GUI.color`、`Text.Font`、`Text.Anchor`；最外層 finally 一定要 `list.End()`、`Widgets.EndScrollView()`，否則 IMGUI 群組失衡會讓整個視窗異常。
 *   Mono 的 `ProtectedData` 在 macOS／Linux 會靜默改用 ManagedProtection，不會丟例外。
 
+### RimWorld 1.7（Waylith）
+*   1.6 的 DLL 在 1.7 仍會載入（Mod 清單顯示「不相容的版本」），但 `UnityStubs` 少了一些 Unity 多載，要執行到才丟 `MissingMethodException`。1.0.1 就因此在打開設定頁時，金鑰區塊失敗（`GUI.PasswordField(Rect, string, char, int, GUIStyle)` 不存在，只有不帶長度上限的版本）。以 net10.0 建置才會在編譯時發現。
+*   開發機訂閱了本 Mod 的創意工坊版本（packageId 為 `dreamover9183.rimtainame_steam`）。測試本機版之前，先確認 `Config\ModsConfig.xml` 啟用的是 `dreamover9183.rimtainame`；第一次 1.7 實測就誤載了創意工坊的 1.0.1。
+*   1.7 的 DLL 會記錄參考的 `Assembly-CSharp` 版本，遊戲一更新，同一份原始碼建置出的雜湊就會變。比對發布檔的雜湊要在同一個遊戲版本下做。
+*   log 每行開頭有時間與等級（`2026-12-18 17:10:51.412  INFO [Verse] [RimTaiName] …`），比對時用「含」，不要用「開頭」。
+*   原版名字庫與背景故事改放在 `Assets.zip`，以 Zstandard（ZIP method 93）壓縮，Python 3.12 的 `zipfile` 讀不了，`extract_vanilla_names.py` 尚未支援 1.7。
+*   Windows PowerShell 5.1 的 `ReflectionOnlyLoadFrom(...).GetReferencedAssemblies()` 能讀 net10 DLL 的參考清單，但無法解析型別。1.6 版的 DLL 則可以直接 `LoadFrom`，在 .NET Framework 上測純 C# 類別，例如 `DpapiNative` 與 `ProtectedData` 互通，不必開遊戲。
+
 ### Gemini Interactions API
 *   `response_format` 是 `{"type":"text","mime_type":"application/json","schema":{…}}`，schema 不能直接放。
 *   回應在 `steps[]`，要找 `type == "model_output"`（前面可能有 `thought`），且 `status == "completed"`。
@@ -175,7 +186,8 @@ PowerShell 5.1 沒有 `&&`；以下指令在專案根目錄執行。
 *   **模型過載（2026-10-21，`TestLog/bug1`）：** 免費層模型忙碌時多半是**變慢**而不是報錯。flash-lite 回一個字要 17.4 秒或 3.7 秒，偶爾 1 秒內回 503。Interactions 的 503 是 `service_unavailable`，訊息為「currently experiencing high demand」；舊 API 是 503 `UNAVAILABLE`。原本的 15 秒逾時因此讓所有請求都失敗，現在改為 60 秒。玩家回報「全部逾時、換金鑰也一樣」時依序檢查：
     1.  不帶金鑰的 `curl.exe -4 -X POST -d "{}" https://generativelanguage.googleapis.com/v1beta/interactions`，網路正常時會很快回 403。
     2.  跑即時測試，或用不設上限的腳本量實際延遲（金鑰只在程式內讀取）。
-    3.  換 `gemini-3.5-flash` 比較。
+    3.  確認設定的模型代號；改回預設的 `gemini-3.5-flash-lite` 再比較。
+*   **模型現況（2026-12-18，免費層實測）：** `gemini-3.5-flash` 已於 2026-10-08 停用，請求會轉給 `gemini-3.6-flash`。這兩個代號都回 200，但要 125～149 秒，超過 Mod 的 60 秒就算逾時；`gemini-3.8-flash` 直接回 503。只有 `gemini-3.5-flash-lite` 正常（即時測試 6 項約 10 秒）。即時測試跑出「全部 Timeout」時，先看是不是模型太慢。這些結果寫在設定頁的 `RimTaiName_Settings_ModelList` 與說明頁的「模型選擇」，模型有變動時要一起更新。
 
 ### 測試與審查流程
 *   .NET 10 SDK 的 `dotnet test` 不再支援 VSTest：xunit.v3 必須搭配根目錄 `global.json` 的 `"test": {"runner": "Microsoft.Testing.Platform"}`，指令改為 `dotnet test --project <dir>`；測試專案不需要 `Microsoft.NET.Test.Sdk`、`xunit.runner.visualstudio`。
@@ -185,7 +197,8 @@ PowerShell 5.1 沒有 `&&`；以下指令在專案根目錄執行。
 *   本帳號 Copilot 審查額度已用完（2026-10-21 仍是如此）：`gh pr edit --add-reviewer "@copilot"` 會立刻留下「reached their quota limit」的 review，此時直接走 `Tools/agy_review.py`（約 10～15 分鐘，建議背景執行）。
 *   auto mode 會擋下 `gh pr merge`（2026-10-21，PR #21）：合併前先請使用者核准，或請使用者在 GitHub 上合併。
 *   PowerShell 中 `gh ... --jq '<含空白與引號的運算式>'` 會被拆成多個參數；複雜查詢改用 Python 呼叫 `gh api` 再解析 JSON。
-*   推送修正後立刻 `gh pr merge` 可能回報「Base branch was modified」；這是 GitHub 還在重算合併狀態，稍候重試即可，合併前確認 squash 內容含最新 commit。
+*   推送修正後立刻 `gh pr merge` 可能回報「Base branch was modified」；這是 GitHub 還在重算合併狀態，稍候重試即可，合併前確認 squash 內容含最新 commit。合併後用 `git diff <PR 最後的 commit> main` 確認沒有差異：PR #21 的 squash 只含第一個 commit，後面的 `PublishedFileId.txt`、版本號與文件直到 #22 才補進 main。
+*   **比對發布檔：** `package_mod.ps1` 打包的是工作區的檔案，而 `core.autocrlf=true` 會讓 checkout 出的文字檔變成 CRLF，所以在不同工作區打包的 zip，文字檔可能只差換行字元（1.1.0 的 `LoadFolders.xml` 就是這樣）。DLL 直接比雜湊；文字檔要把換行正規化後再比。上傳時用實測過的那一份 zip。
 *   驗證某個分支能單獨建置時，用暫存 worktree（`git worktree add --detach "D:\Claude Code\rtn_verify_<名稱>" <branch>`），避免工作區中下一個單元的未追蹤檔案混入，用完 `git worktree remove --force`。**不要放在 `%TEMP%`**：Windows 應用程式控制原則（Smart App Control）會擋下暫存資料夾中新建的測試 DLL（`FileLoadException 0x800711C7`），結果顯示「總計 0」，看起來像通過。
 *   **疊在別的 PR 分支上的 PR：** 基底 PR 以 `gh pr merge --delete-branch` 合併後，GitHub 會直接**關閉**依賴它的 PR，不會自動改以 main 為基底（#15 因此被關閉，改開 #16）。做法：合併基底 PR **之前**先 `gh pr edit <依賴的PR> --base main`，或等基底 PR 合併後才開下一個 PR。rebase 時用 `git rebase --onto main <舊基底 commit> <分支>`，只搬自己的 commit。
 *   多個 PR 平行審查時，切換分支會讓「已提交在別的分支」的檔案從工作區消失；回頭修前一個 PR 前，先 `git stash push --include-untracked -- <後續單元的路徑>`，修完、合併後再 `git stash pop`。

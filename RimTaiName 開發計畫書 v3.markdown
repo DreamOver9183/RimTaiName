@@ -33,7 +33,7 @@
 
 **目標版本：**
 *   **主要：** RimWorld 1.6（Steam 主線）。
-*   **相容性測試：** 1.7。1.7 已改用 Ludeon 自家的 Waylith 引擎，2026-10-12 起在 unstable 分支提供。
+*   **1.7：** 1.1.0 起正式支援（與 1.6 並存）。1.7 改用 Ludeon 自家的 Waylith 引擎與 .NET 10，2026-12-04 發布正式版。
 
 ---
 
@@ -54,7 +54,7 @@
 | Step 5 | 完成 | PR #17：字典 v1.0——第 2、4 層逐筆校對（修正 100 筆），新增 `review_accepted.csv` 與校對表工具 `Tools/review_sheet.py`；校對佇列只剩第 3 層；Prompt 範例擴充 |
 | Step 6 | 完成 | PR #18、#19：第二階段「生成中文名」——依性別、背景故事、文化、異種族、年齡層取新的中文名；鎖定欄位作為風格參考；生成結果不寫快取、不學習；測試機實測通過（`TestLog/6`） |
 | Step 7 | 進行中 | PR #20：正式 `packageId`、預覽圖、創意工坊說明；1.0.0 已上傳（`PublishedFileId` 3820899951）。PR #21（1.0.1）：Gemini 過載時逾時改為 60 秒，提示改為「可能是模型太忙碌」。1.0.1 已於 10-21 上傳。見第 11 節 |
-| 支援 1.7（1.1.0） | 進行中 | PR #22：1.6 與 1.7 並存。net472 → `1.6/Assemblies`，net10.0 → `1.7/Assemblies`（參考 `Assembly-CSharp`、`UnityStubs`、Harmony 3）；DPAPI 改用 P/Invoke，資料格式相容；靜態驗證通過，待兩台機器的遊戲內實測 |
+| 支援 1.7（1.1.0） | 已合併，待上傳 | PR #22：1.6 與 1.7 並存。net472 → `1.6/Assemblies`，net10.0 → `1.7/Assemblies`（參考 `Assembly-CSharp`、`UnityStubs`、Harmony 3）；DPAPI 改用 P/Invoke，資料格式相容。開發機 1.7 實測通過；測試機 1.6 迴歸未做（使用者決定直接發布）。設定頁列出各模型代號的實測結果：免費層只有預設的 `gemini-3.5-flash-lite` 能在 60 秒內回應 |
 
 **驗證用 Mod 的現有程式（Step 4 會改寫成正式版）：**
 *   `Source/RimTaiName/Core/RimTaiNameMod.cs`：Mod 進入點；逐一套用 patch，單一失敗不影響其他。
@@ -485,7 +485,7 @@ TestLog/    ✓ 測試機傳回的 Player.log
     *   隱私與額度說明，包括 EEA、瑞士、英國的條款限制。
     *   開發版與 Workshop 版的設定不互通，但金鑰與快取共用。
 *   以 `Tools/package_mod.ps1` 打包，金鑰掃描必須通過後才上傳。
-*   1.7 unstable 實測通過後更新 `supportedVersions` 與 `LoadFolders.xml`。
+*   1.1.0 已在 `supportedVersions` 與 `LoadFolders.xml` 加入 1.7（`v1.7` 載入 `/` 與 `1.7`）。
 
 ---
 
