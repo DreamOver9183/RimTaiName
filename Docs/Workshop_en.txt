@@ -46,7 +46,7 @@ Press rename on the character card (the newborn naming window works too) and the
 
 [h2]Compatibility[/h2]
 [list]
-[*]RimWorld 1.6; requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[*]RimWorld 1.6 and 1.7; requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] (keep it up to date for 1.7).
 [*]Adds nothing to save files; names change only through the vanilla naming window. Safe to add or remove at any time.
 [*]Only the humanlike naming window is changed; animal and mechanoid renaming is untouched.
 [*]Switching from a manual install to the Workshop version resets the mod settings (model, interval); the API key and the personal cache are shared.
@@ -59,4 +59,4 @@ Press rename on the character card (the newborn naming window works too) and the
 [/list]
 
 [h2]Bug reports[/h2]
-Use [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] or the comments, with your Player.log (%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios). The log never contains your key.
+Use [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] or the comments, with your Player.log (1.6: %USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios; 1.7: the Logs folder inside it). The log never contains your key.

@@ -46,7 +46,7 @@
 
 [h2]相容性[/h2]
 [list]
-[*]RimWorld 1.6；需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]。
+[*]RimWorld 1.6 與 1.7；需要 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]（1.7 請使用最新版）。
 [*]不新增任何存檔資料（沒有 ThingComp、WorldComponent、GameComponent），只透過原版命名流程改名字，可以隨時加入或移除。
 [*]只處理人類的命名視窗；動物與機械體的改名視窗不受影響。
 [*]從手動安裝版改用創意工坊版時，Mod 設定（模型、間隔等）需要重新設定；API Key 與個人快取存在遊戲設定資料夾，兩版共用。
@@ -59,4 +59,4 @@
 [/list]
 
 [h2]回報問題[/h2]
-請到 [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] 或本頁留言，並附上 Player.log（位於 %USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios）。log 中不會有你的金鑰。
+請到 [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] 或本頁留言，並附上 Player.log。1.6 的位置是 %USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios，1.7 則在同一個資料夾下的 Logs 資料夾。log 中不會有你的金鑰。
