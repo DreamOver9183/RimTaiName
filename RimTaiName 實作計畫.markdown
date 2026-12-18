@@ -62,8 +62,17 @@
   - [x] 使用者在測試機上傳 1.0.0（2026-10-17，`PublishedFileId` 3820899951）；`About/PublishedFileId.txt` 已 commit
   - [ ] Steam 頁面貼上說明、設定可見度與必要項目（Harmony）
   - [x] 1.0.1 修正：Gemini 過載時所有請求都逾時（`TestLog/bug1`）。逾時 15 → 60 秒，逾時與 5xx 的提示改為「可能是模型太忙碌」，log 附上錯誤細節（PR #21）；說明頁加「常見問題」，變更記錄見 `Docs/Workshop_ChangeNotes.txt`
-  - [ ] 測試機實測 1.0.1 並更新創意工坊項目
-  - 延後：1.7 unstable 實測（開發機與測試機都沒有 1.7），通過後才更新 `supportedVersions` 與 `LoadFolders.xml`
+  - 1.0.1 不單獨上傳，與 1.7 支援合併為 1.1.0 一起發布（見 Step 8）
+  - 原本延後的「1.7 unstable 實測」已由 Step 8 取代
+- [ ] Step 8：支援 RimWorld 1.7，發布 1.1.0（與 1.6 並存，PR #22；計畫經跨模型審查）
+  - [x] 1.6 建置改為參考專案外的 1.6.4871 快照，Steam 更新遊戲後仍能建置；DLL 不寫入 commit SHA，相同原始碼建置出的位元組相同
+  - [x] DPAPI 改用 P/Invoke（`Core/DpapiNative.cs`），資料格式與 ProtectedData 相同；8 項相容測試
+  - [x] csproj 改為多目標（net472 → `1.6/Assemblies`，net10.0 → `1.7/Assemblies`）；LoadFolders 加入 `v1.7`；About 支援 1.6 與 1.7、版本 1.1.0
+  - [x] 打包與稽核腳本支援 1.7：每個 Assemblies 資料夾只能有本 Mod 的 DLL；稽核另外掃描 `Logs\`
+  - [x] 靜態驗證 22 項通過（遊戲 1.7.5041）；PR 審查（agy）3 項建議全部採納
+  - [ ] 開發機 1.7 遊戲內實測、測試機 1.6 迴歸測試
+  - [ ] 合併後重新建置並比對雜湊，上傳 1.1.0
+  - 1.7 原版名字庫無法比對：名字檔改放在 `Assets.zip`，以 Zstandard 壓縮，`extract_vanilla_names.py` 讀不到。列為後續工作，不影響 1.1.0（字典查不到的名字仍會送 Gemini）
 
 ## Context
 

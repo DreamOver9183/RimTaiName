@@ -79,8 +79,9 @@ namespace RimTaiName.Core
                 if (output.Pointer != IntPtr.Zero)
                 {
                     // The buffer holds the plain text after CryptUnprotectData: clear it before handing it back.
-                    if (output.Length > 0)
-                        Marshal.Copy(new byte[output.Length], 0, output.Pointer, output.Length);
+                    // Byte by byte, so nothing is allocated here and the frees below always run.
+                    for (int i = 0; i < output.Length; i++)
+                        Marshal.WriteByte(output.Pointer, i, 0);
                     LocalFree(output.Pointer);
                 }
                 if (entropyBlob != IntPtr.Zero)
@@ -100,7 +101,9 @@ namespace RimTaiName.Core
             public IntPtr Pointer;
         }
 
+        // System DLLs are loaded from System32 only, never from the mod or game folder.
         [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool CryptProtectData(
             ref DataBlob pDataIn,
@@ -112,6 +115,7 @@ namespace RimTaiName.Core
             out DataBlob pDataOut);
 
         [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool CryptUnprotectData(
             ref DataBlob pDataIn,
@@ -123,6 +127,7 @@ namespace RimTaiName.Core
             out DataBlob pDataOut);
 
         [DllImport("kernel32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static extern IntPtr LocalFree(IntPtr hMem);
     }
 }
