@@ -161,7 +161,7 @@ namespace RimTaiName.Core
             var field = new Rect(row.x, row.y, fieldWidth, RowHeight);
             keyInput = revealKey
                 ? GUI.TextField(field, keyInput ?? string.Empty, KeyFieldMaxLength, Text.CurTextFieldStyle)
-                : GUI.PasswordField(field, keyInput ?? string.Empty, '*', KeyFieldMaxLength, Text.CurTextFieldStyle);
+                : KeyPasswordField(field, keyInput ?? string.Empty);
             float x = field.xMax + Gap;
             if (Widgets.ButtonText(new Rect(x, row.y, ButtonWidth, RowHeight), "RimTaiName_Settings_KeySave".Translate()))
                 ReportSave(ApiKeyStore.Save(keyInput), clearInput: true);
@@ -215,6 +215,9 @@ namespace RimTaiName.Core
                 settings.modelId = normalized;
             else
                 ColoredLabel(list, "RimTaiName_Settings_ModelInvalid".Translate(settings.modelId), ColorLibrary.RedReadable);
+            // Which model ids work on the free tier, so players do not switch to a slower one after a timeout.
+            list.Gap(2f);
+            ColoredLabel(list, "RimTaiName_Settings_ModelList".Translate(), Color.gray);
 
             list.Gap(4f);
             float interval = list.SliderLabeled(
@@ -300,8 +303,24 @@ namespace RimTaiName.Core
                 if (!RimTaiNameMod.Cache.SaveIfDirty())
                     ModLog.Warning("personal cache could not be saved: " + RimTaiNameMod.Cache.LastError);
                 ModLog.Message($"dev translate: {result[NameField.First].Source}/{result[NameField.Nick].Source}/{result[NameField.Last].Source}, " +
-                               $"remote {result.RemoteError} (HTTP {result.RemoteStatusCode}) {result.RemoteDetail}");
+                               $"remote {result.RemoteError} (HTTP {result.RemoteStatusCode})" +
+                               (string.IsNullOrEmpty(result.RemoteDetail) ? string.Empty : " " + result.RemoteDetail));
             }
+        }
+
+        /// <summary>
+        /// Masked key input limited to <see cref="KeyFieldMaxLength"/>. RimWorld 1.7's UnityStubs has no
+        /// PasswordField overload with a length limit, so there an edit that would go past it is rejected
+        /// (the previous text stays) rather than cut short.
+        /// </summary>
+        private static string KeyPasswordField(Rect rect, string text)
+        {
+#if NET472
+            return GUI.PasswordField(rect, text, '*', KeyFieldMaxLength, Text.CurTextFieldStyle);
+#else
+            string edited = GUI.PasswordField(rect, text, '*', Text.CurTextFieldStyle);
+            return edited != null && edited.Length <= KeyFieldMaxLength ? edited : text;
+#endif
         }
 
         private static void ToggleReveal()

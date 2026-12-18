@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
 Self-test for package_mod.ps1: a clean tree must package (also from a "[bracketed]" folder and with
-relative paths), and a fake key in any supported shape, encoding or hidden file must abort the
-packaging and leave no output behind.
+relative paths), and a fake key in any supported shape, encoding or hidden file, a missing 1.6 or 1.7
+DLL, or an extra file in an Assemblies folder must abort the packaging and leave no output behind.
 
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File Tools/test_package_mod.ps1
@@ -21,24 +21,26 @@ function Write-Text([string]$path, [string]$text) {
 
 function New-Tree([string]$name) {
     $root = Join-Path $work $name
-    foreach ($dir in @('About', '1.6/Assemblies', 'Languages/English/Keyed')) {
+    foreach ($dir in @('About', '1.6/Assemblies', '1.7/Assemblies', 'Languages/English/Keyed')) {
         [System.IO.Directory]::CreateDirectory((Join-Path $root $dir)) | Out-Null
     }
     Write-Text (Join-Path $root 'About/About.xml') '<ModMetaData />'
     Write-Text (Join-Path $root 'LoadFolders.xml') '<loadFolders />'
     Write-Text (Join-Path $root 'Languages/English/Keyed/Test.xml') '<LanguageData />'
     [System.IO.File]::WriteAllBytes((Join-Path $root '1.6/Assemblies/RimTaiName.dll'), [byte[]](1..64))
+    [System.IO.File]::WriteAllBytes((Join-Path $root '1.7/Assemblies/RimTaiName.dll'), [byte[]](65..128))
     return $root
 }
 
-# Every entry must sit under "RimTaiName/" and use "/" separators (ZIP spec), and the DLL must be there.
+# Every entry must sit under "RimTaiName/" and use "/" separators (ZIP spec), and both DLLs must be there.
 function Test-ZipLayout([string]$zipPath) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
         $names = @($archive.Entries | ForEach-Object { $_.FullName })
         $layoutOk = @($names | Where-Object { $_.Contains('\') -or -not $_.StartsWith('RimTaiName/') }).Count -eq 0
-        return $layoutOk -and ($names -contains 'RimTaiName/1.6/Assemblies/RimTaiName.dll')
+        return $layoutOk -and ($names -contains 'RimTaiName/1.6/Assemblies/RimTaiName.dll') -and
+            ($names -contains 'RimTaiName/1.7/Assemblies/RimTaiName.dll')
     }
     finally {
         $archive.Dispose()
@@ -61,7 +63,10 @@ $cases = @(
     } },
     @{ Name = 'key in bracket folder'; Folder = '[Modding] leak'; Expect = 1; Setup = { param($r) Write-Text (Join-Path $r 'Languages/English/Keyed/Leak.xml') "<k>$fakeAiza</k>" } },
     @{ Name = 'key file name'; Expect = 1; Setup = { param($r) Write-Text (Join-Path $r 'About/RimTaiName_KEY_01.txt') 'x' } },
-    @{ Name = 'missing dll'; Expect = 1; Setup = { param($r) Remove-Item -LiteralPath (Join-Path $r '1.6/Assemblies/RimTaiName.dll') } }
+    @{ Name = 'missing 1.6 dll'; Expect = 1; Setup = { param($r) Remove-Item -LiteralPath (Join-Path $r '1.6/Assemblies/RimTaiName.dll') } },
+    @{ Name = 'missing 1.7 dll'; Expect = 1; Setup = { param($r) Remove-Item -LiteralPath (Join-Path $r '1.7/Assemblies/RimTaiName.dll') } },
+    @{ Name = 'aq in 1.7 dll'; Expect = 1; Setup = { param($r) [System.IO.File]::WriteAllBytes((Join-Path $r '1.7/Assemblies/RimTaiName.dll'), [System.Text.Encoding]::UTF8.GetBytes("xx$fakeAq")) } },
+    @{ Name = 'extra dll in 1.7'; Expect = 1; Setup = { param($r) [System.IO.File]::WriteAllBytes((Join-Path $r '1.7/Assemblies/0Harmony.dll'), [byte[]](1..16)) } }
 )
 
 $failed = 0

@@ -3,8 +3,11 @@
 Checks a RimWorld user-data folder for leaked Gemini API keys (v3 section 9 audit).
 
 .DESCRIPTION
-Scans Player.log, Player-prev.log and every file under Config (sub-folders and hidden files included)
-for "AIza..." and "AQ...." key shapes, decoded as Latin-1 and as UTF-16 at both byte alignments. Files
+Scans Player.log and Player-prev.log (RimWorld 1.6 writes them to the data folder itself), every file
+under Logs (RimWorld 1.7 moved Player.log and Player-prev.log there) and every file under Config
+(sub-folders and hidden files included) for "AIza..." and "AQ...." key shapes, decoded as Latin-1 and
+as UTF-16 at both byte alignments. Every log file found is listed. Run it after closing the game: the
+game keeps writing (and locking) its logs while it runs. Files
 are streamed in chunks with an overlap, so huge logs do not exhaust memory and a key on a chunk border is
 still found. Only file names are reported, never the matched text. Self-contained so it can be copied to
 a test PC on its own; keep the patterns in sync with Tools/package_mod.ps1 and Core/KeyRedactor.cs.
@@ -78,9 +81,24 @@ if ([string]::IsNullOrWhiteSpace($DataDir) -or -not (Test-Path -LiteralPath $Dat
 
 $files = New-Object System.Collections.Generic.List[string]
 $unreadable = 0
+$logs = New-Object System.Collections.Generic.List[string]
 foreach ($name in @('Player.log', 'Player-prev.log')) {
     $log = Join-Path $DataDir $name
-    if (Test-Path -LiteralPath $log -PathType Leaf) { $files.Add($log) }
+    if (Test-Path -LiteralPath $log -PathType Leaf) { $logs.Add($log) }
+}
+$logDir = Join-Path $DataDir 'Logs'
+if (Test-Path -LiteralPath $logDir -PathType Container) {
+    try {
+        foreach ($file in Get-ChildItem -LiteralPath $logDir -Recurse -File -Force) { $logs.Add($file.FullName) }
+    }
+    catch {
+        $unreadable++
+        Write-Host "cannot list folder: $logDir ($($_.Exception.Message))"
+    }
+}
+foreach ($log in $logs) {
+    Write-Host "log: $log"
+    $files.Add($log)
 }
 $roots = @(Join-Path $DataDir 'Config') + @($ExtraPath | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 foreach ($root in $roots) {

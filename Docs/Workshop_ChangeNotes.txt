@@ -1,0 +1,29 @@
+每次更新後，到創意工坊頁面的「變更記錄」（Change Notes）把遊戲自動填的「[Auto-generated text]: Update on …」改成對應版本的內容（BBCode）。
+
+===== 1.1.0 =====
+[b]1.1.0[/b]
+[list]
+[*]支援 RimWorld 1.7，同時繼續支援 1.6。1.7 版改以 .NET 10 重新編譯；請把創意工坊的 Harmony 更新到最新版。
+[*]修正：在 1.7 上打開 Mod 設定時，API Key 區塊出錯、無法顯示（1.0.1 只支援 1.6）。
+[*]已儲存的 API Key 在 1.6 與 1.7 都能直接使用，不必重新輸入。
+[*]Mod 設定的「模型與用量」與說明頁的「模型選擇」都會列出常見模型代號的實測結果；逾時與伺服器忙碌的提示改為建議按「還原預設」。gemini-3.5-flash 已被 Google 停用，請求會轉給 gemini-3.6-flash，在免費層常常超過 60 秒而逾時。建議使用預設的 gemini-3.5-flash-lite；照舊版說明改過模型代號的玩家，請在 Mod 設定按「還原預設」。
+[/list]
+[list]
+[*]Supports RimWorld 1.7 while keeping 1.6 support. The 1.7 build is compiled natively for .NET 10; keep the Workshop Harmony up to date.
+[*]Fixed: on 1.7 the API key section of the mod settings failed with an error and could not be shown (1.0.1 supported 1.6 only).
+[*]A saved API key keeps working on both 1.6 and 1.7; there is no need to enter it again.
+[*]"Model and usage" in the mod settings and the new "Choosing a model" section of this page list test results for common model ids, and the timeout and server-busy messages now suggest pressing "Default". Google retired gemini-3.5-flash; its requests go to gemini-3.6-flash, which on the free tier often takes over 60 seconds and times out. Use the default gemini-3.5-flash-lite; if you changed the model id because of the old FAQ, press "Default" in the mod settings.
+[/list]
+
+===== 1.0.1 =====
+[b]1.0.1[/b]
+[list]
+[*]Gemini 忙碌時不再一直顯示「連線逾時」：等待上限由 15 秒放寬為 60 秒。免費模型忙碌時常常只是回得比較慢。
+[*]逾時與伺服器錯誤的提示改為說明「可能是模型太忙碌」，並建議稍後再試或換一個模型代號；這類錯誤和金鑰、網路無關。
+[*]Player.log 會記下 Gemini 回傳的錯誤原因，方便回報問題。
+[/list]
+[list]
+[*]No more constant "connection timed out" while Gemini is busy: the wait limit is now 60 seconds instead of 15, because busy free-tier models often just answer slowly.
+[*]Timeout and server-error messages now say the model may be overloaded and suggest trying again later or switching the model id; these errors have nothing to do with your key or network.
+[*]Player.log now records the reason Gemini gave for an error, which helps with bug reports.
+[/list]

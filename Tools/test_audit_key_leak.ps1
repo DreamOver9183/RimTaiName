@@ -56,7 +56,26 @@ $cases = @(
     @{ Name = 'missing data folder'; Missing = $true; Expect = 2; Setup = { param($r) } },
     # PowerShell 5.1 drops '' when calling a native program, so a blank string stands in for "empty".
     @{ Name = 'blank data folder arg'; Blank = $true; Expect = 2; Setup = { param($r) } },
-    @{ Name = 'locked log'; Lock = 'Player.log'; Expect = 3; Setup = { param($r) } }
+    @{ Name = 'locked log'; Lock = 'Player.log'; Expect = 3; Setup = { param($r) } },
+    # RimWorld 1.7 writes its logs to Logs\ instead of the data folder itself.
+    @{ Name = 'aq in Logs\Player.log'; Expect = 1; Setup = {
+        param($r)
+        [System.IO.Directory]::CreateDirectory((Join-Path $r 'Logs')) | Out-Null
+        Write-Text (Join-Path $r 'Logs\Player.log') "[RimTaiName] loaded`nheader $fakeAq."
+    } },
+    @{ Name = 'aiza in Logs\Player-prev'; Expect = 1; Setup = {
+        param($r)
+        [System.IO.Directory]::CreateDirectory((Join-Path $r 'Logs')) | Out-Null
+        Write-Text (Join-Path $r 'Logs\Player.log') '[RimTaiName] loaded'
+        Write-Text (Join-Path $r 'Logs\Player-prev.log') "k=$fakeAiza"
+    } },
+    @{ Name = 'clean Logs only'; Expect = 0; Listed = @('Logs\Player.log', 'Logs\Player-prev.log'); Setup = {
+        param($r)
+        Remove-Item -LiteralPath (Join-Path $r 'Player.log')
+        [System.IO.Directory]::CreateDirectory((Join-Path $r 'Logs')) | Out-Null
+        Write-Text (Join-Path $r 'Logs\Player.log') '[RimTaiName] loaded'
+        Write-Text (Join-Path $r 'Logs\Player-prev.log') '[RimTaiName] connection test: None (HTTP 200)'
+    } }
 )
 
 $failed = 0
@@ -82,9 +101,14 @@ try {
         }
         # The report may name files but must never echo the key itself.
         $echoed = $output.Contains($fakeAiza) -or $output.Contains($fakeAq)
-        $ok = ($code -eq $case.Expect) -and -not $echoed
+        # Logs the report must name as scanned ("log: <path>").
+        $listed = $true
+        foreach ($name in @($case.Listed | Where-Object { $_ })) {
+            if (-not $output.Contains('log: ' + (Join-Path $root $name))) { $listed = $false }
+        }
+        $ok = ($code -eq $case.Expect) -and -not $echoed -and $listed
         if (-not $ok) { $failed++ }
-        Write-Host ("{0,-26} exit={1} echoedKey={2} -> {3}" -f $case.Name, $code, $echoed, $(if ($ok) { 'ok' } else { 'FAIL' }))
+        Write-Host ("{0,-26} exit={1} echoedKey={2} listed={3} -> {4}" -f $case.Name, $code, $echoed, $listed, $(if ($ok) { 'ok' } else { 'FAIL' }))
     }
 }
 finally {

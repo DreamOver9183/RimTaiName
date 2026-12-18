@@ -2,6 +2,7 @@
 Source/**/obj/
 Source/**/bin/
 1.6/Assemblies/*.dll
+1.7/Assemblies/*.dll
 
 # Packaging output (Tools/package_mod.ps1)
 dist/

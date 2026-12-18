@@ -1,8 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+#if NET472
 using System.Net;
-using System.Reflection;
+#endif
 using HarmonyLib;
 using RimTaiName.Core;
 using RimTaiName.Llm;
@@ -20,9 +21,11 @@ namespace RimTaiName
 
         public RimTaiNameMod(ModContentPack content) : base(content)
         {
-            // Mono may still default to TLS 1.0/1.1; Google requires 1.2. Kept out of the pure C# layers
-            // because ServicePointManager is obsolete on the net10.0 test target.
+#if NET472
+            // RimWorld 1.6 (Mono) may still default to TLS 1.0/1.1; Google requires 1.2. ServicePointManager is
+            // obsolete on .NET 10 (RimWorld 1.7), whose HttpClient already uses TLS 1.2 or later.
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+#endif
 
             ApiKeyStore.Initialize(GenFilePaths.ConfigFolderPath);
             Settings = GetSettings<RimTaiNameSettings>();
@@ -46,7 +49,7 @@ namespace RimTaiName
 
             var harmony = new Harmony(HarmonyId);
             // Patch each class on its own so one failing patch never takes the others (or vanilla) down.
-            foreach (var type in AccessTools.GetTypesFromAssembly(Assembly.GetExecutingAssembly()))
+            foreach (var type in AccessTools.GetTypesFromAssembly(typeof(RimTaiNameMod).Assembly))
             {
                 if (!type.GetCustomAttributes(typeof(HarmonyPatch), false).Any())
                     continue;

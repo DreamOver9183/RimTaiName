@@ -44,13 +44,29 @@ Press rename on the character card (the newborn naming window works too) and the
 [*]Requests are at least 3 seconds apart by default (adjustable).
 [/list]
 
+[h2]Choosing a model[/h2]
+Under "Model and usage" in the mod settings you can enter another model id and press "Test connection" to check it; "Default" goes back to gemini-3.5-flash-lite. Results from a free-tier key on 2026-12-18:
+[list]
+[*][b]gemini-3.5-flash-lite (default, recommended)[/b]: the fastest, usually done within a few seconds; good enough for translating and generating names.
+[*][b]gemini-3.6-flash[/b]: works on the free tier, but when busy it takes one or two minutes to answer (125–149 seconds in our test). Anything over 60 seconds shows "Gemini took too long to answer", so it is not recommended.
+[*][b]gemini-3.5-flash[/b]: retired by Google on 2026-10-08; requests are passed on to gemini-3.6-flash, with the same result. If you switched to it because of an older version of this page, press "Default".
+[*][b]gemini-3.8-flash[/b]: answered right away with "Gemini is not responding right now" (high demand) in our test; not recommended.
+[/list]
+Google changes models and free quotas from time to time and does not publish the free-tier limits per model, so what you see in AI Studio is what counts. An id that does not exist makes "Test connection" report that the model id was not found.
+
 [h2]Compatibility[/h2]
 [list]
-[*]RimWorld 1.6; requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[*]RimWorld 1.6 and 1.7; requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] (keep it up to date for 1.7).
 [*]Adds nothing to save files; names change only through the vanilla naming window. Safe to add or remove at any time.
 [*]Only the humanlike naming window is changed; animal and mechanoid renaming is untouched.
 [*]Switching from a manual install to the Workshop version resets the mod settings (model, interval); the API key and the personal cache are shared.
 [/list]
 
+[h2]FAQ[/h2]
+[list]
+[*][b]"Gemini took too long to answer" or "Gemini is not responding right now":[/b] Google's free models slow down or turn requests away when they are busy. This has nothing to do with your key or network, so a new key will not help. Try again later. If you changed the model id, press Default in the mod settings to go back to gemini-3.5-flash-lite, the fastest one. Larger Flash models on the free tier often take one or two minutes to answer when they are busy, and anything over 60 seconds shows as a timeout. See "Choosing a model" above for test results per model.
+[*][b]"Today's free quota is used up":[/b] wait until the reset time shown in the message. Vanilla names still translate offline from the built-in dictionary meanwhile.
+[/list]
+
 [h2]Bug reports[/h2]
-Use [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] or the comments, with your Player.log (%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios). The log never contains your key.
+Use [url=https://github.com/DreamOver9183/RimTaiName/issues]GitHub[/url] or the comments, with your Player.log (1.6: %USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios; 1.7: the Logs folder inside it). The log never contains your key.
